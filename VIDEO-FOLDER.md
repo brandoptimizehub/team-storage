@@ -16,9 +16,11 @@ Never put keys, passwords, config.env or cookies in a folder.
 
 ## Who is uploading (check before you download)
 
-1. List marks: `lsf -R central:videos --files-only --include "{TAKEN,UPLOADED}_*"`
-2. If the folder has a `TAKEN_` or `UPLOADED_` file, do not upload that video.
-3. To take it: create `TAKEN_<your-name>.txt` in the folder, then list again. If someone else's mark is older (`lsl`), leave the video to them.
-4. After the YouTube upload: create `UPLOADED_<your-name>.txt` containing the YouTube link, the channel and the date.
+The shared board is online, so every PC sees the same thing. Use the folder name as `<video>`.
 
-These mark files are the only extra files allowed in a video folder. Ask the user for their name once. To give a video back, ask the owner to remove the mark.
+1. `.\board.ps1 list` shows taken and uploaded videos.
+2. `.\board.ps1 take <video>` BEFORE you download. If it says REFUSED, pick another video.
+3. After the YouTube upload: `.\board.ps1 done <video> -Link <youtube link> -Channel <name>`
+4. To give a video back: `.\board.ps1 release <video>`
+
+Do not create mark files in the folders. Never upload a video you have not taken.
