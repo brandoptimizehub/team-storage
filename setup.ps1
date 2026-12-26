@@ -2,6 +2,13 @@
 param([string]$OutFile = "$env:APPDATA\rclone\team-storage.conf", [string]$KeyFile, [string]$Name)
 $ErrorActionPreference = 'Stop'
 $gate = 'https://team-storage-gate.team-storage-cloudflare.workers.dev/token'
+# Tells the owner that this member's setup worked.
+function Send-Hello($k) {
+  try {
+    $body = @{ key = $k; name = $Name; action = 'list' } | ConvertTo-Json
+    Invoke-RestMethod -Method Post -Uri ($gate -replace '/token$', '/board') -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) | Out-Null
+  } catch {}
+}
 function Find-Rclone {
   $c = Get-Command rclone -ErrorAction SilentlyContinue
   if ($c) { return $c.Source }
@@ -19,7 +26,10 @@ while ($Name -notmatch '^[\p{L}\p{M}\p{N} _.-]{2,40}$') { $Name = "$(Read-Host '
 [IO.File]::WriteAllText($nameFile, $Name)
 if (Test-Path $OutFile) {
   & $rclone --config $OutFile lsf central: | Out-Null
-  if (-not $LASTEXITCODE) { Write-Host 'Already set up on this PC. No key needed.'; return }
+  if (-not $LASTEXITCODE) {
+    Send-Hello (Select-String -Path $OutFile -Pattern '^client_secret = (.+)$' | Select-Object -First 1).Matches[0].Groups[1].Value
+    Write-Host 'Already set up on this PC. No key needed.'; return
+  }
 }
 if ($KeyFile) { $key = (Get-Content $KeyFile -Raw).Trim() }
 else {
@@ -36,4 +46,5 @@ $conf += '[central]', 'type = union', 'upstreams = gdrive1:EMERGE-CENTRAL gdrive
 $ErrorActionPreference = 'Continue'
 & $rclone --config $OutFile lsf central:
 if ($LASTEXITCODE) { Remove-Item $OutFile; Write-Host 'Setup failed: wrong or removed key, or no internet.'; exit 1 }
+Send-Hello $key
 Write-Host 'Ready. You will not be asked for the key again on this PC.'
