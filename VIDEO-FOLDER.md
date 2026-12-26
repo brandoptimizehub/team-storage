@@ -1,21 +1,15 @@
-# One folder per video
+# One folder per video (only what YouTube upload needs)
 
 Path: `central:videos/YYYY-MM-DD_CHANNEL_short-title/` (example: `2026-12-26_WS-26_judge-warns-man`)
 
-| Item | What goes in it |
-|---|---|
-| `00_info.md` | channel, title, owner, status, source link, permission to use, YouTube link |
-| `01_source/` | original video and audio |
-| `02_transcript/` | transcript text and timing files |
-| `03_script/` | script, hook, chapter plan |
-| `04_voice/` | narration audio and its text |
-| `05_edit/` | edit/layout files, cuts, mutes, blurs, extra clips and images |
-| `06_final/` | FINAL.mp4, preview, captions |
-| `07_thumbnail/` | thumbnail and its working files |
-| `08_upload/` | title, description, tags, chapters |
-| `09_checks/` | quality, privacy and copyright notes |
+| File | What it is | Needed |
+|---|---|---|
+| `FINAL.mp4` | finished video | yes |
+| `thumbnail.jpg` | 1280x720, under 2 MB | yes |
+| `upload.md` | title, description (with chapters), tags, playlist, visibility, made for kids, altered or synthetic content | yes |
+| `captions.srt` | subtitles | optional |
 
-Status: idea, source, script, voice, edit, review, ready, uploaded.
+Nothing else goes in the folder: no source video, voice files, scripts or edit files.
 
-New video: `copy central:videos/_TEMPLATE central:videos/<name> --create-empty-src-dirs`
-Then update `00_info.md` at every stage. Never put keys, passwords, config.env or cookies in a folder.
+New video: `copy central:videos/_TEMPLATE central:videos/<name>`, fill `upload.md`, then add the video and thumbnail.
+Never put keys, passwords, config.env or cookies in a folder.
