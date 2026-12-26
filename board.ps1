@@ -1,5 +1,5 @@
-# Shared video board for all PCs: .\board.ps1 list | take <video> | done <video> -Link <url> -Channel <name> | release <video>
-# For an old upload that is not in storage: done <video> -Link <url> -File <local mp4>
+# Shared video board for all PCs: .\board.ps1 list | take <video> | done <video> [-Link <url>] [-Channel <name>] | release <video>
+# For an old upload that is not in storage: done <video> [-Link <url>] -File <local mp4>
 param([Parameter(Mandatory)][ValidateSet('list','take','done','release')][string]$Action, [string]$Video, [string]$Link, [string]$Channel, [string]$File,
   [string]$Conf = "$env:APPDATA\rclone\team-storage.conf")
 $ErrorActionPreference = 'Stop'

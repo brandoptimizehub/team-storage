@@ -18,11 +18,11 @@ Never put keys, passwords, config.env or cookies in a folder.
 
 The shared board is online, so every PC sees the same thing. Use the folder name as `<video>`.
 
-1. `.\board.ps1 list` shows taken and uploaded videos.
+1. `.\board.ps1 list` shows taken, complete and uploaded videos.
 2. `.\board.ps1 take <video>` BEFORE you download. If it says REFUSED, pick another video.
-3. After the YouTube upload: `.\board.ps1 done <video> -Link <youtube link> -Channel <name>`
+3. After you download it (upload now or later): `.\board.ps1 done <video> -Channel <name>`. It becomes `COMPLETE` and nobody else can take it. The YouTube link is optional: if you have it, add `-Link <youtube link>` (also works later) and it becomes `UPLOADED`.
 4. To give a video back: `.\board.ps1 release <video>`
-5. Old video already on YouTube: `.\board.ps1 done <video> -Link <youtube link> -File <path to the mp4>`
+5. Old video already on YouTube: `.\board.ps1 done <video> -File <path to the mp4>` (add `-Link` if you have it)
 
 The board also remembers the video file's fingerprint, so the same file under another name is refused (`same_video`). A re-rendered or edited file counts as a new video.
 
