@@ -22,5 +22,8 @@ The shared board is online, so every PC sees the same thing. Use the folder name
 2. `.\board.ps1 take <video>` BEFORE you download. If it says REFUSED, pick another video.
 3. After the YouTube upload: `.\board.ps1 done <video> -Link <youtube link> -Channel <name>`
 4. To give a video back: `.\board.ps1 release <video>`
+5. Old video already on YouTube: `.\board.ps1 done <video> -Link <youtube link> -File <path to the mp4>`
+
+The board also remembers the video file's fingerprint, so the same file under another name is refused (`same_video`). A re-rendered or edited file counts as a new video.
 
 Do not create mark files in the folders. Never upload a video you have not taken.
