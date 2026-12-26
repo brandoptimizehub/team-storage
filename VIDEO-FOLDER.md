@@ -11,7 +11,7 @@ Path: `central:videos/YYYY-MM-DD_CHANNEL_short-title_CODE/` (example: `2026-12-2
 
 Nothing else goes in the folder: no source video, voice files, scripts or edit files.
 
-New video: `.\new-video.ps1 -Video <mp4> -Channel <name> -Title <short title> -Thumbnail <jpg> -Info <filled upload.md>`. It makes the folder, refuses a video that is already in Drive and records your name. Do not make folders by hand.
+New video: `.\new-video.ps1 -Video <mp4> -Channel <name> -Title <short title> -Thumbnail <jpg> -Info <filled upload.md> -Niche <Court, Interrogation, ...> -Repo <repo that made the video>`. Niche and repo show on the board; duration is filled in by the board. It makes the folder, refuses a video that is already in Drive and records your name. Do not make folders by hand.
 Never put keys, passwords, config.env or cookies in a folder.
 
 ## Who is uploading (check before you download)

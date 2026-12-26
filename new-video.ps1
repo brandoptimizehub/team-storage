@@ -1,11 +1,24 @@
 # Puts a finished video into its own folder. A random code keeps folder names unique.
-# .\new-video.ps1 -Video <mp4> -Channel <name> -Title <short title> [-Thumbnail <jpg>] [-Info <upload.md>] [-Captions <srt>]
+# .\new-video.ps1 -Video <mp4> -Channel <name> -Title <short title> [-Thumbnail <jpg>] [-Info <upload.md>] [-Captions <srt>] [-Niche <niche>] [-Repo <repo>]
+# Niche and repo are logged on the board. Duration is read from Drive by the board itself.
 param([Parameter(Mandatory)][string]$Video, [Parameter(Mandatory)][string]$Channel, [Parameter(Mandatory)][string]$Title,
-  [string]$Thumbnail, [string]$Info, [string]$Captions, [string]$Name, [string]$Conf = "$env:APPDATA\rclone\team-storage.conf")
+  [string]$Thumbnail, [string]$Info, [string]$Captions, [string]$Name, [string]$Niche, [string]$Repo, [string]$Conf = "$env:APPDATA\rclone\team-storage.conf")
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\common.ps1"
 if (-not $Name) { throw 'Team member name is missing. Run setup.ps1 first.' }
 foreach ($f in $Video, $Thumbnail, $Info, $Captions) { if ($f -and -not (Test-Path -LiteralPath $f)) { throw "File not found: $f" } }
+if (-not $Repo) {
+  # The repo that made the video, when the mp4 is still inside it.
+  $git = Get-Command git -ErrorAction SilentlyContinue
+  if ($git) {
+    $ErrorActionPreference = 'Continue'
+    $url = & $git -C (Split-Path (Resolve-Path -LiteralPath $Video).Path) remote get-url origin 2>$null
+    $ErrorActionPreference = 'Stop'
+    if ($url) { $Repo = ($url -replace '\.git$' -replace '^.*[/:]') }
+  }
+}
+if (-not $Niche) { $Niche = @{ 'court-studio' = 'Court'; 'interrogation-studio' = 'Interrogation' }["$Repo"] }
+if (-not $Repo -or -not $Niche) { throw 'Pass -Repo <repo that made the video> and -Niche <niche>. The board logs both.' }
 function Invoke-Rclone {
   $ErrorActionPreference = 'Continue'
   & $rclone @rc @args
@@ -28,5 +41,5 @@ try {
   if ($Captions) { Invoke-Rclone copyto $Captions "$dest/captions.srt" }
   Invoke-Rclone copyto $Video "$dest/FINAL.mp4" -P
 } finally { Remove-Item $tmp }
-Send-Board @{ action = 'add'; video = $folder } | Out-Null
+Send-Board @{ action = 'add'; video = $folder; niche = $Niche; repo = $Repo } | Out-Null
 Write-Host "Folder: $folder"
