@@ -9,3 +9,5 @@ Use the storage with `rclone --config "%APPDATA%\rclone\team-storage.conf"`:
 - download: `copy central:videos/project <local> -P`
 
 Do not delete, purge, sync, move or clean up without the owner's approval. Do not touch anything outside `central:`.
+
+Every video gets its own folder under `central:videos/`. Follow VIDEO-FOLDER.md.
