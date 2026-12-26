@@ -1,5 +1,5 @@
 # One-time setup of the team storage on this PC. The key is asked only once.
-param([string]$OutFile = "$env:APPDATA\rclone\team-storage.conf", [string]$KeyFile)
+param([string]$OutFile = "$env:APPDATA\rclone\team-storage.conf", [string]$KeyFile, [string]$Name)
 $ErrorActionPreference = 'Stop'
 $gate = 'https://team-storage-gate.team-storage-cloudflare.workers.dev/token'
 function Find-Rclone {
@@ -10,6 +10,13 @@ function Find-Rclone {
 $rclone = Find-Rclone
 if (-not $rclone) { winget install --id Rclone.Rclone -e --accept-source-agreements --accept-package-agreements; $rclone = Find-Rclone }
 if (-not $rclone) { throw 'rclone is not installed' }
+# The team member name is required: the board shows who did what.
+New-Item -ItemType Directory -Force (Split-Path $OutFile) | Out-Null
+$nameFile = Join-Path (Split-Path $OutFile) 'team-member.txt'
+if (-not $Name -and (Test-Path $nameFile)) { $Name = Get-Content $nameFile -Raw -Encoding UTF8 }
+$Name = "$Name".Trim()
+while ($Name -notmatch '^[\p{L}\p{M}\p{N} _.-]{2,40}$') { $Name = "$(Read-Host 'Your name (team member, required)')".Trim() }
+[IO.File]::WriteAllText($nameFile, $Name)
 if (Test-Path $OutFile) {
   & $rclone --config $OutFile lsf central: | Out-Null
   if (-not $LASTEXITCODE) { Write-Host 'Already set up on this PC. No key needed.'; return }
@@ -25,7 +32,6 @@ foreach ($n in 1..3) {
     "token = {`"access_token`":`"x`",`"token_type`":`"Bearer`",`"refresh_token`":`"gdrive$n`",`"expiry`":`"2000-01-01T00:00:00Z`"}", ''
 }
 $conf += '[central]', 'type = union', 'upstreams = gdrive1:EMERGE-CENTRAL gdrive2:EMERGE-CENTRAL gdrive3:EMERGE-CENTRAL', 'create_policy = mfs', 'search_policy = ff'
-New-Item -ItemType Directory -Force (Split-Path $OutFile) | Out-Null
 [IO.File]::WriteAllLines($OutFile, [string[]]$conf)
 $ErrorActionPreference = 'Continue'
 & $rclone --config $OutFile lsf central:

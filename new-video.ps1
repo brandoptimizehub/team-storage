@@ -1,0 +1,32 @@
+# Puts a finished video into its own folder. A random code keeps folder names unique.
+# .\new-video.ps1 -Video <mp4> -Channel <name> -Title <short title> [-Thumbnail <jpg>] [-Info <upload.md>] [-Captions <srt>]
+param([Parameter(Mandatory)][string]$Video, [Parameter(Mandatory)][string]$Channel, [Parameter(Mandatory)][string]$Title,
+  [string]$Thumbnail, [string]$Info, [string]$Captions, [string]$Name, [string]$Conf = "$env:APPDATA\rclone\team-storage.conf")
+$ErrorActionPreference = 'Stop'
+. "$PSScriptRoot\common.ps1"
+if (-not $Name) { throw 'Team member name is missing. Run setup.ps1 first.' }
+foreach ($f in $Video, $Thumbnail, $Info, $Captions) { if ($f -and -not (Test-Path -LiteralPath $f)) { throw "File not found: $f" } }
+function Invoke-Rclone {
+  $ErrorActionPreference = 'Continue'
+  & $rclone @rc @args
+  if ($LASTEXITCODE) { throw "rclone failed: $($args[0])" }
+}
+$hash = (Get-FileHash -LiteralPath $Video -Algorithm MD5).Hash.ToLower()
+$same = @(Invoke-Rclone md5sum central:videos --include '/*/FINAL.mp4') | Where-Object { $_ -like "$hash *" } | Select-Object -First 1
+if ($same) { Write-Host "REFUSED: this video is already in Drive: $($same.Substring(34) -replace '/FINAL\.mp4$')"; exit 1 }
+function Get-Slug($t) { $x = ($t.ToLower() -replace '[^a-z0-9]+', '-').Trim('-'); if ($x.Length -gt 40) { $x = $x.Substring(0, 40).Trim('-') }; if ($x) { $x } else { 'video' } }
+$code = -join ([guid]::NewGuid().ToString('N')[0..5])
+$folder = "$(Get-Date -Format yyyy-MM-dd)_$(($Channel -replace '[^A-Za-z0-9-]+', '-').Trim('-'))_$(Get-Slug $Title)_$code"
+$dest = "central:videos/$folder"
+$tmp = Join-Path ([IO.Path]::GetTempPath()) "upload-$code.md"
+if ($Info) { $text = Get-Content -LiteralPath $Info -Raw -Encoding UTF8 }
+else { $text = @(Invoke-Rclone cat central:videos/_TEMPLATE/upload.md) -join "`n" }
+[IO.File]::WriteAllText($tmp, "$($text.TrimEnd())`nadded_by: $Name`n")
+try {
+  Invoke-Rclone copyto $tmp "$dest/upload.md"
+  if ($Thumbnail) { Invoke-Rclone copyto $Thumbnail "$dest/thumbnail.jpg" }
+  if ($Captions) { Invoke-Rclone copyto $Captions "$dest/captions.srt" }
+  Invoke-Rclone copyto $Video "$dest/FINAL.mp4" -P
+} finally { Remove-Item $tmp }
+Send-Board @{ action = 'add'; video = $folder } | Out-Null
+Write-Host "Folder: $folder"

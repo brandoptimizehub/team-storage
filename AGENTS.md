@@ -1,11 +1,11 @@
 # Instructions for the teammate's agent
 
-To set up: run `powershell -ExecutionPolicy Bypass -File setup.ps1` in a visible window. The user types the key there, once per PC.
+To set up: run `powershell -ExecutionPolicy Bypass -File setup.ps1` in a visible window. The user types their name (required) and the key there, once per PC. If `team-member.txt` is missing next to the config, run setup again.
 Never ask for the key in chat, print it, or copy the config file into the repo or a message.
 
 Use the storage with `rclone --config "%APPDATA%\rclone\team-storage.conf"`:
 - list: `lsf central:`
-- upload: `copy <local> central:videos/project -P`
+- upload a video: only with `.\new-video.ps1` (see VIDEO-FOLDER.md)
 - download: `copy central:videos/project <local> -P`
 
 Do not delete, purge, sync, move or clean up without the owner's approval. Do not touch anything outside `central:`.

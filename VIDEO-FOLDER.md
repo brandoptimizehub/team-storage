@@ -1,6 +1,6 @@
 # One folder per video (only what YouTube upload needs)
 
-Path: `central:videos/YYYY-MM-DD_CHANNEL_short-title/` (example: `2026-12-26_WS-26_judge-warns-man`)
+Path: `central:videos/YYYY-MM-DD_CHANNEL_short-title_CODE/` (example: `2026-12-26_WS-26_judge-warns-man_4f9a1c`). CODE is random, so two folders never clash.
 
 | File | What it is | Needed |
 |---|---|---|
@@ -11,7 +11,7 @@ Path: `central:videos/YYYY-MM-DD_CHANNEL_short-title/` (example: `2026-12-26_WS-
 
 Nothing else goes in the folder: no source video, voice files, scripts or edit files.
 
-New video: `copy central:videos/_TEMPLATE central:videos/<name>`, fill `upload.md`, then add the video and thumbnail.
+New video: `.\new-video.ps1 -Video <mp4> -Channel <name> -Title <short title> -Thumbnail <jpg> -Info <filled upload.md>`. It makes the folder, refuses a video that is already in Drive and records your name. Do not make folders by hand.
 Never put keys, passwords, config.env or cookies in a folder.
 
 ## Who is uploading (check before you download)

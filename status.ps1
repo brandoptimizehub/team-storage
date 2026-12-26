@@ -59,7 +59,7 @@ function Get-Row($name, $hashes, $onPc) {
   $all = @($hashes) + @(if ($inDrive) { $drive[$inDrive] })
   $b = $entries | Where-Object { $_.name -eq $name -or $_.name -eq $inDrive -or $all -contains $_.e.hash } | Select-Object -First 1
   $yt = if ($b) { $words[$b.e.status] } else { 'no record' }
-  "| $name | $(if ($onPc) {'yes'} else {'no'}) | $(if ($inDrive) {'yes'} else {'NO'}) | $yt | $($b.e.by) | $($b.e.link) |"
+  "| $name | $(if ($onPc) {'yes'} else {'no'}) | $(if ($inDrive) {'yes'} else {'NO'}) | $yt | $(if ($b.e.name) {$b.e.name} else {$b.e.by}) | $($b.e.link) |"
 }
 $rows = @(foreach ($n in $local.Keys) { Get-Row $n $local[$n] $true })
 $localHashes = @($local.Values | ForEach-Object { $_ })
