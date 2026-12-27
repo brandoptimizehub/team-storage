@@ -1,6 +1,6 @@
 # Puts a finished video into its own folder. A random code keeps folder names unique.
 # .\new-video.ps1 -Video <mp4> -Channel <name> -Title <short title> [-Thumbnail <jpg>] [-Info <upload.md>] [-Captions <srt>] [-Niche <niche>] [-Repo <repo>]
-# Niche and repo are logged on the board. Duration is read from Drive by the board itself.
+# Niche and repo are logged on the board. Duration is sent with the upload (needs ffprobe); Drive fills it otherwise.
 param([Parameter(Mandatory)][string]$Video, [Parameter(Mandatory)][string]$Channel, [Parameter(Mandatory)][string]$Title,
   [string]$Thumbnail, [string]$Info, [string]$Captions, [string]$Name, [string]$Niche, [string]$Repo, [string]$Conf = "$env:APPDATA\rclone\team-storage.conf")
 $ErrorActionPreference = 'Stop'
@@ -41,5 +41,9 @@ try {
   if ($Captions) { Invoke-Rclone copyto $Captions "$dest/captions.srt" }
   Invoke-Rclone copyto $Video "$dest/FINAL.mp4" -P
 } finally { Remove-Item $tmp }
-Send-Board @{ action = 'add'; video = $folder; niche = $Niche; repo = $Repo } | Out-Null
+$duration = 0
+if (Get-Command ffprobe -ErrorAction SilentlyContinue) {
+  try { $duration = [long]([double]::Parse("$(& ffprobe -v error -show_entries format=duration -of csv=p=0 $Video)", [Globalization.CultureInfo]::InvariantCulture) * 1000) } catch {}
+}
+Send-Board @{ action = 'add'; video = $folder; niche = $Niche; repo = $Repo; duration = $duration } | Out-Null
 Write-Host "Folder: $folder"
