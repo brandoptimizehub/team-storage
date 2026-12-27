@@ -18,3 +18,7 @@ Every video gets its own folder under `central:videos/`. Follow VIDEO-FOLDER.md.
 - Run `.\status.ps1` again after every upload, download, `take` or `done`, and before answering what is uploaded.
 - The online board and Drive are the truth. Never edit the list by hand.
 - "no record" does not prove a video is not on YouTube. Check with the user before uploading it.
+
+## Fill Duration, Repo, Niche
+
+For videos already in Drive: `.\update-board.ps1 -Video <mp4 or folder> [-Niche <niche>] [-Repo <repo>]`. It matches files by content. You can change your own uploads; on other videos it only fills empty fields.
