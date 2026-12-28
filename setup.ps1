@@ -17,6 +17,12 @@ function Find-Rclone {
 $rclone = Find-Rclone
 if (-not $rclone) { winget install --id Rclone.Rclone -e --accept-source-agreements --accept-package-agreements; $rclone = Find-Rclone }
 if (-not $rclone) { throw 'rclone is not installed' }
+if (-not (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
+  try { winget install --id Gyan.FFmpeg -e --accept-source-agreements --accept-package-agreements | Out-Null } catch {}
+  if (-not (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
+    Write-Warning 'ffprobe (ffmpeg) not found in PATH. Restart terminal after install, or install ffmpeg so uploads log video duration.'
+  }
+}
 # The team member name is required: the board shows who did what.
 New-Item -ItemType Directory -Force (Split-Path $OutFile) | Out-Null
 $nameFile = Join-Path (Split-Path $OutFile) 'team-member.txt'

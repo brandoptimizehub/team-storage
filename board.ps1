@@ -5,6 +5,10 @@ param([Parameter(Mandatory)][ValidateSet('list','take','done','release')][string
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\common.ps1"
 if ($Action -ne 'list' -and -not $Name) { throw 'Team member name is missing. Run setup.ps1 first.' }
+if ($Action -eq 'done' -and $Link -notmatch '^https?://(www\.|m\.)?(youtube\.com/|youtu\.be/)') {
+  Write-Host 'REFUSED: -Link must be a valid YouTube URL (https://youtu.be/... or https://www.youtube.com/...) when marking done.'
+  exit 1
+}
 $hash = $null
 if ($File) { $hash = (Get-FileHash -LiteralPath $File -Algorithm MD5).Hash.ToLower() }
 elseif ($Action -in 'take','done') {

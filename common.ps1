@@ -16,5 +16,15 @@ if (-not $Name -and (Test-Path $nameFile)) { $Name = (Get-Content $nameFile -Raw
 $api = 'https://team-storage-gate.team-storage-cloudflare.workers.dev/board'
 function Send-Board($body) {
   $body.key = $key; $body.name = $Name
-  Invoke-RestMethod -Method Post -Uri $api -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes(($body | ConvertTo-Json)))
+  $payload = [Text.Encoding]::UTF8.GetBytes(($body | ConvertTo-Json))
+  for ($attempt = 1; $attempt -le 3; $attempt++) {
+    try {
+      return Invoke-RestMethod -Method Post -Uri $api -ContentType 'application/json; charset=utf-8' -Body $payload
+    } catch {
+      $code = 0
+      try { $code = [int]$_.Exception.Response.StatusCode } catch {}
+      if (($code -ge 400 -and $code -lt 500) -or $attempt -eq 3) { throw }
+      Start-Sleep -Seconds ($attempt * 2)
+    }
+  }
 }

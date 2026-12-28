@@ -36,14 +36,15 @@ if ($Info) { $text = Get-Content -LiteralPath $Info -Raw -Encoding UTF8 }
 else { $text = @(Invoke-Rclone cat central:videos/_TEMPLATE/upload.md) -join "`n" }
 [IO.File]::WriteAllText($tmp, "$($text.TrimEnd())`nadded_by: $Name`n")
 try {
+  Invoke-Rclone copyto $Video "$dest/FINAL.mp4" -P
   Invoke-Rclone copyto $tmp "$dest/upload.md"
   if ($Thumbnail) { Invoke-Rclone copyto $Thumbnail "$dest/thumbnail.jpg" }
   if ($Captions) { Invoke-Rclone copyto $Captions "$dest/captions.srt" }
-  Invoke-Rclone copyto $Video "$dest/FINAL.mp4" -P
 } finally { Remove-Item $tmp }
 $duration = 0
 if (Get-Command ffprobe -ErrorAction SilentlyContinue) {
   try { $duration = [long]([double]::Parse("$(& ffprobe -v error -show_entries format=duration -of csv=p=0 $Video)", [Globalization.CultureInfo]::InvariantCulture) * 1000) } catch {}
 }
+if ($duration -eq 0) { Write-Warning 'ffprobe missing or failed: duration sent as 0. Run setup.ps1 or install ffmpeg.' }
 Send-Board @{ action = 'add'; video = $folder; niche = $Niche; repo = $Repo; duration = $duration } | Out-Null
 Write-Host "Folder: $folder"

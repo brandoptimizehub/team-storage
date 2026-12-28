@@ -1,0 +1,19 @@
+name = "team-storage-gate"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[triggers]
+crons = ["*/2 * * * *"]
+
+[vars]
+SHEET_ID = "1EWpoHJsAidmMtoE5NLs13LeJYSLMmlxJLdyDd_XxD_g"
+OWNER_CHANNELS = "P1,P2,P3,P4,P5,P7,WS-03,WS-04,WS-05,WS-06,WS-07,WS-08,WS-09,WS-26,WS-27,WS-28,WS-29,WS-30"
+
+[[durable_objects.bindings]]
+name = "BOARD"
+class_name = "Board"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Board"]
