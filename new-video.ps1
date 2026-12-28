@@ -21,7 +21,7 @@ if (-not $Niche) { $Niche = @{ 'court-studio' = 'Court'; 'interrogation-studio' 
 if (-not $Repo -or -not $Niche) { throw 'Pass -Repo <repo that made the video> and -Niche <niche>. The board logs both.' }
 function Invoke-Rclone {
   $ErrorActionPreference = 'Continue'
-  & $rclone @rc @args
+  & $rclone @rc --retries 5 --low-level-retries 10 --retries-sleep 5s @args
   if ($LASTEXITCODE) { throw "rclone failed: $($args[0])" }
 }
 $hash = (Get-FileHash -LiteralPath $Video -Algorithm MD5).Hash.ToLower()
@@ -37,6 +37,8 @@ else { $text = @(Invoke-Rclone cat central:videos/_TEMPLATE/upload.md) -join "`n
 [IO.File]::WriteAllText($tmp, "$($text.TrimEnd())`nadded_by: $Name`n")
 try {
   Invoke-Rclone copyto $Video "$dest/FINAL.mp4" -P
+  $remoteSum = @(Invoke-Rclone md5sum "$dest/FINAL.mp4") -join ''
+  if ($remoteSum -notmatch "^$hash\s") { throw "Drive MD5 mismatch after upload for $dest/FINAL.mp4" }
   Invoke-Rclone copyto $tmp "$dest/upload.md"
   if ($Thumbnail) { Invoke-Rclone copyto $Thumbnail "$dest/thumbnail.jpg" }
   if ($Captions) { Invoke-Rclone copyto $Captions "$dest/captions.srt" }

@@ -9,6 +9,10 @@ if ($Action -eq 'done' -and $Link -notmatch '^https?://(www\.|m\.)?(youtube\.com
   Write-Host 'REFUSED: -Link must be a valid YouTube URL (https://youtu.be/... or https://www.youtube.com/...) when marking done.'
   exit 1
 }
+if ($Action -eq 'done' -and -not "$Channel".Trim()) {
+  Write-Host 'REFUSED: -Channel is required when marking done.'
+  exit 1
+}
 $hash = $null
 if ($File) { $hash = (Get-FileHash -LiteralPath $File -Algorithm MD5).Hash.ToLower() }
 elseif ($Action -in 'take','done') {

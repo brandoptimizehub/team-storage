@@ -6,25 +6,19 @@ $ErrorActionPreference = 'Stop'
 $cacheFile = Join-Path $PSScriptRoot '.status-cache.json'
 $cache = @{ folder = ''; files = @{} }
 if (Test-Path $cacheFile) {
-  $old = Get-Content $cacheFile -Raw -Encoding UTF8 | ConvertFrom-Json
-  $cache.folder = $old.folder
-  $old.files.psobject.Properties | ForEach-Object { $cache.files[$_.Name] = $_.Value }
+  try {
+    $old = Get-Content $cacheFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($old.folder) { $cache.folder = $old.folder }
+    if ($old.files) { $old.files.psobject.Properties | ForEach-Object { $cache.files[$_.Name] = $_.Value } }
+  } catch {
+    Write-Warning 'Status cache was corrupted; rebuilding.'
+  }
 }
 if ($Folder) { $cache.folder = (Resolve-Path -LiteralPath $Folder).Path }
 
-$rclone = (Get-Command rclone -ErrorAction SilentlyContinue).Source
-if (-not $rclone) { $rclone = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Rclone.Rclone*" -Recurse -Filter rclone.exe | Select-Object -First 1 -ExpandProperty FullName }
-if (Test-Path $Conf) {
-  $rc = @('--config', $Conf)
-  $key = (Select-String -Path $Conf -Pattern '^client_secret = (.+)$' | Select-Object -First 1).Matches[0].Groups[1].Value
-} else {
-  # Owner PC: default rclone config and the owner key.
-  $rc = @()
-  $key = (Get-Content "$env:APPDATA\rclone\team-keys.json" -Raw | ConvertFrom-Json).owner
-}
-if (-not $key) { throw 'Run setup.ps1 first' }
+. "$PSScriptRoot\common.ps1"
 
-$board = Invoke-RestMethod -Method Post -Uri 'https://team-storage-gate.team-storage-cloudflare.workers.dev/board' -ContentType 'application/json' -Body (@{ key = $key; action = 'list' } | ConvertTo-Json)
+$board = Send-Board @{ action = 'list' }
 $entries = @($board.psobject.Properties | ForEach-Object { [pscustomobject]@{ name = $_.Name.Substring(2); e = $_.Value } })
 
 $ErrorActionPreference = 'Continue'
@@ -37,7 +31,7 @@ foreach ($s in $sums) { if ($s -match '^([0-9a-f]{32})\s+(.+)/FINAL\.mp4$' -and 
 
 # Finished videos on this PC, one row per project folder.
 $local = [ordered]@{}
-if ($cache.folder) {
+if ($cache.folder -and (Test-Path -LiteralPath $cache.folder)) {
   foreach ($f in Get-ChildItem -LiteralPath $cache.folder -Recurse -File -Filter 'final*.mp4' -ErrorAction SilentlyContinue | Sort-Object FullName) {
     $stamp = "$($f.Length)|$($f.LastWriteTimeUtc.Ticks)"
     $hit = $cache.files[$f.FullName]

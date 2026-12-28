@@ -201,14 +201,23 @@ export class Board {
     for (const [other, e] of await store.list({ prefix: "v:" })) {
       if (other !== id && e.hash === print) return json({ error: "same_video", video: other.slice(2), ...e }, 409);
     }
-    // Enforce valid YouTube URL on done, and block non-owners from claiming owner-locked channels.
+    // Enforce valid YouTube URL, channel name, unique link, and owner-channel locks on done.
     const url = String(link || now?.link || "").trim();
     const chan = String(channel || now?.channel || "").trim();
     if (action === "done") {
       if (!/^https?:\/\/(www\.|m\.)?(youtube\.com\/|youtu\.be\/)/i.test(url)) {
         return json({ error: "youtube_link_needed" }, 400);
       }
-      if (member !== "owner" && chan && this.env.OWNER_CHANNELS) {
+      if (!chan) {
+        return json({ error: "channel_needed" }, 400);
+      }
+      const normUrl = url.replace(/\/+$/, "").toLowerCase();
+      for (const [other, e] of await store.list({ prefix: "v:" })) {
+        if (other !== id && e.link && String(e.link).trim().replace(/\/+$/, "").toLowerCase() === normUrl) {
+          return json({ error: "duplicate_link", video: other.slice(2), link: e.link }, 409);
+        }
+      }
+      if (member !== "owner" && this.env.OWNER_CHANNELS) {
         const locked = new Set(String(this.env.OWNER_CHANNELS).split(",").map((s) => s.trim().toUpperCase()).filter(Boolean));
         const token = chan.split(/[\s_-]+/)[0].toUpperCase();
         const prefix = chan.match(/^[A-Za-z]+-?\d+/)?.[0].toUpperCase() || token;
